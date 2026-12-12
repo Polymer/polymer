@@ -642,6 +642,37 @@ suite('Regression Testing', function() {
       assert.equal(el.$.check.checked, true, 'checkbox should be checked');
       document.body.removeChild(el);
     });
+
+    test('label lookup does not treat the id as a selector', function() {
+      let container = document.createElement('div');
+      container.innerHTML =
+          '<label id="other-label" for="other-check">other</label>' +
+          '<input id="other-check" type="checkbox">' +
+          '<input type="checkbox">';
+      document.body.appendChild(container);
+      let label = container.querySelector('#other-label');
+      let unlabelled = container.querySelectorAll('input')[1];
+      // an id can come from data, so it is not necessarily a valid selector
+      unlabelled.id = `' ], label[for='other-check`;
+      // simulate the event sequence of a touch on the unrelated label
+      let touches = [{
+        clientX: 0,
+        clientY: 0,
+        identifier: 1,
+        target: label
+      }];
+      let touchend = new CustomEvent('touchend', {bubbles: true, composed: true});
+      touchend.touches = touchend.changedTouches = touches;
+      label.dispatchEvent(touchend);
+      label.dispatchEvent(
+          new MouseEvent('click', {bubbles: true, composed: true, cancelable: true}));
+      // nothing labels this input, so the mouse click on it is a ghost click
+      let click = new MouseEvent('click', {bubbles: true, composed: true, cancelable: true});
+      unlabelled.dispatchEvent(click);
+      assert.isTrue(click.defaultPrevented, 'ghost click should be cancelled');
+      document.body.removeChild(container);
+      resetMouseCanceller();
+    });
   });
 
   suite('disabled', function() {
