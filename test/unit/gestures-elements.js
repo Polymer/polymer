@@ -225,6 +225,9 @@ class XDisabledTap extends GestureEventListeners(PolymerElement) {
   static get template() {
     return html`
     <button id="disabled" on-tap="tap" disabled></button>
+    <button id="disabledParent" on-tap="tap" disabled>
+      <span id="disabledChild"></span>
+    </button>
     <div disabled>
       <button id="nested" on-tap="tap"></button>
     </div>
